@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <title>Slot Lab</title>
+  <rect x="1" y="1" width="34" height="34" rx="9" fill="#34335c"/>
+  <path d="M10 15h16v11H10zM10 11h16v4H10zm4-2v4m8-4v4m-7 8 2 2 4-5" fill="none" stroke="#f1eaff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

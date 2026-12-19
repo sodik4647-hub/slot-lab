@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Локальный редактор доступности и предложений свободных окон с часовым поясом.">
+  <meta name="theme-color" content="#f6f5fa">
+  <meta name="color-scheme" content="light">
+  <title>Slot Lab · Свободные окна</title>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">К рабочей области</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="currentColor"/><path d="M10 15h16v11H10zM10 11h16v4H10zm4-2v4m8-4v4m-7 8 2 2 4-5" fill="none" stroke="#f1eaff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Slot <span>Lab</span></span></div>
+      <p class="local-label">Без бронирования</p>
+    </div>
+  </header>
+  <main class="shell" id="workspace" tabindex="-1">
+    <section class="intro" aria-labelledby="page-heading">
+      <div><p class="kicker">Локальная доступность</p><h1 id="page-heading">Свободные окна</h1><p class="intro-copy">Соберите варианты на нужные даты с учётом рабочих часов, исключений и занятости. Slot Lab никого не записывает и не отправляет приглашения.</p></div>
+      <p class="intro-note"><strong>Сначала проверьте часы</strong><span>Рабочую неделю и часовой пояс можно изменить ниже.</span></p>
+    </section>
+    <nav class="site-nav" aria-label="Разделы Slot Lab">
+      <a href="#preview-heading">Предложения</a>
+      <a href="#diagnose-heading">Проверка времени</a>
+      <a href="#rules-heading">Рабочие часы</a>
+      <a href="#exceptions-heading">Исключения</a>
+      <a href="#busy-section-heading">Занятость</a>
+      <a href="#files-heading">Файлы</a>
+    </nav>
+    <div class="system-status"><p class="live" id="status-bar" role="status" aria-atomic="true">Открываем расписание…</p><button class="button quiet" id="reload-state" type="button" hidden>Обновить данные</button></div>
+    <noscript><p class="live" data-state="error">Чтобы открыть локальные формы, включите JavaScript и перезагрузите страницу.</p></noscript>
+
+    <section class="panel preview-panel" aria-labelledby="preview-heading" id="preview-panel">
+      <header class="panel-head"><div><p class="kicker">01 · Подбор времени</p><h2 id="preview-heading" tabindex="-1">Предложения окон</h2><p class="description">Даты входят в диапазон. Результат учитывает только сохранённые правила и занятость.</p><p class="preview-zone-note" id="preview-zone-note"></p></div><span class="tag">Только просмотр</span></header>
+      <div class="panel-body">
+        <form class="preview-form" id="preview-form" method="dialog" autocomplete="off" aria-describedby="preview-time-help">
+          <div class="preview-fields">
+            <div class="field"><div class="date-label"><label for="preview-from">С даты</label><span id="preview-from-note" class="date-note"></span></div><input id="preview-from" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="preview-from-note" required></div>
+            <div class="field"><div class="date-label"><label for="preview-to">По дату</label><span id="preview-to-note" class="date-note"></span></div><input id="preview-to" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="preview-to-note"></div>
+            <div class="field"><label for="preview-duration">Длительность, мин.</label><input id="preview-duration" type="number" min="5" max="480" step="1" value="30" inputmode="numeric" required></div>
+            <div class="field"><label for="preview-step">Шаг начала, мин.</label><input id="preview-step" type="number" min="5" max="120" step="1" value="15" inputmode="numeric"></div>
+          </div>
+          <p class="helper" id="preview-time-help">Длительность — время одной встречи, шаг — расстояние между началами предложений. До 14 дней включительно; пустая конечная дата означает один день. Пустой шаг — 15 минут.</p>
+          <button class="button primary" id="preview-run" type="submit" disabled>Рассчитать окна</button>
+        </form>
+        <details class="local-help">
+          <summary>Как учитывается перевод часов?</summary>
+          <p class="helper" id="dst-help">Правила задаются в местных часах, а длительность считается по реальному времени. Если граница работы или перерыва не существует или повторяется при переводе часов, этот день пропускается. Неоднозначные окна и окна с другой реальной длительностью не предлагаются. В результате указано смещение UTC.</p>
+        </details>
+        <p class="live preview-live" id="preview-feedback" role="status" aria-atomic="true"></p>
+        <section class="preview-result" id="preview-result" aria-labelledby="preview-title" hidden>
+          <header class="result-head"><div><h3 id="preview-title" tabindex="-1">Результаты подбора</h3><p class="helper" id="preview-summary"></p></div><button class="button secondary" id="slot-export" type="button" disabled aria-describedby="slot-export-help">Скачать предложения (CSV)</button></header>
+          <p class="helper" id="slot-export-help">CSV относится к показанному диапазону, а не только к открытой странице. Это список предложений, не запись клиентов.</p>
+          <nav class="pagination" id="slot-pagination" aria-label="Страницы предложений" hidden>
+            <button type="button" class="button secondary" id="slot-prev" aria-controls="slot-list" disabled>Назад</button><span id="slot-page" role="status" tabindex="-1" aria-atomic="true">1</span><button type="button" class="button secondary" id="slot-next" aria-controls="slot-list" disabled>Дальше</button>
+          </nav>
+          <section class="shortlist-panel" id="shortlist-panel" aria-labelledby="shortlist-title" hidden>
+            <div class="shortlist-head"><div><h3 id="shortlist-title" tabindex="-1">Короткий список</h3><p class="helper" id="shortlist-help">Отметьте от 2 до 5 окон, можно на разных страницах. Текст включает дату, пояс и смещение; ничего не бронируется и не отправляется.</p></div><p class="shortlist-count" id="shortlist-count" role="status" aria-atomic="true">Выбрано 0 из 5</p></div>
+            <ol class="shortlist-items" id="shortlist-items" aria-label="Отмеченное время" role="list" hidden></ol>
+            <div class="shortlist-zone-setting">
+              <div class="field"><label for="shortlist-comparison-zone">Второй часовой пояс (необязательно)</label><select id="shortlist-comparison-zone" aria-describedby="shortlist-comparison-help" disabled><option value="">Без второго пояса</option></select></div>
+              <p class="helper" id="shortlist-comparison-help">Окна и диапазон остаются в рабочем поясе. Во втором поясе дата может отличаться. После выбора снова нажмите «Подготовить текст».</p>
+            </div>
+            <div class="actions shortlist-actions"><button class="button primary" id="shortlist-verify" type="button" aria-describedby="shortlist-help" disabled>Подготовить текст</button><button class="button quiet" id="shortlist-clear" type="button" disabled>Снять отметки</button></div>
+            <p class="live shortlist-live" id="shortlist-feedback" role="status" aria-atomic="true"></p>
+            <section id="shortlist-output" class="shortlist-output" aria-labelledby="shortlist-output-title" hidden>
+              <section class="shortlist-comparison" id="shortlist-comparison" aria-labelledby="shortlist-comparison-title" hidden>
+                <h4 id="shortlist-comparison-title">Время в двух поясах</h4>
+                <ol class="shortlist-comparison-list" id="shortlist-comparison-list" aria-label="Одни и те же окна в двух поясах" role="list"></ol>
+              </section>
+              <h4 id="shortlist-output-title" tabindex="-1">Текст предложений</h4>
+              <div class="field"><label for="shortlist-text">Короткий список для копирования</label><textarea id="shortlist-text" rows="6" readonly aria-describedby="shortlist-copy-help"></textarea></div>
+              <p class="helper" id="shortlist-copy-help">Если браузер не разрешит копирование, выделите этот текст вручную после проверки или сохраните локальный TXT.</p>
+              <div class="actions"><button class="button secondary" id="shortlist-copy" type="button" disabled>Скопировать текст</button><button class="button secondary" id="shortlist-download" type="button" disabled>Скачать текст (.txt)</button></div>
+            </section>
+          </section>
+          <ol class="slot-list" id="slot-list" aria-label="Предложенные свободные окна" role="list"></ol>
+          <p class="empty" id="slot-empty" hidden>Под эти даты, длительность и шаг нет свободных окон.</p>
+          <details class="local-help day-report" id="preview-days-panel" hidden>
+            <summary>Разбор по дням</summary><ol class="day-list" id="preview-days" aria-label="Причины по датам" role="list"></ol>
+          </details>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel diagnose-panel" id="diagnose-panel" aria-labelledby="diagnose-heading">
+      <header class="panel-head"><div><p class="kicker">02 · Одно время</p><h2 id="diagnose-heading" tabindex="-1">Проверка времени</h2><p class="description">Узнайте, доступно ли конкретное начало и почему. Проверка не меняет расписание или короткий список.</p><p class="preview-zone-note" id="diagnose-zone-note"></p></div><span class="tag">Только просмотр</span></header>
+      <div class="panel-body">
+        <form class="diagnose-form" id="diagnose-form" method="dialog" autocomplete="off" aria-describedby="diagnose-help">
+          <div class="diagnose-fields">
+            <div class="field"><div class="date-label"><label for="diagnose-date">Дата проверки</label><span class="date-note" id="diagnose-date-note"></span></div><input id="diagnose-date" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="diagnose-date-note" required></div>
+            <div class="field"><label for="diagnose-start">Местное начало</label><input id="diagnose-start" type="text" inputmode="text" maxlength="5" placeholder="09:30" required></div>
+            <div class="field"><label for="diagnose-duration">Длительность, мин.</label><input id="diagnose-duration" type="number" min="5" max="480" step="1" value="30" inputmode="numeric" required></div>
+            <div class="field"><label for="diagnose-step">Шаг начала, мин.</label><input id="diagnose-step" type="number" min="5" max="120" step="1" value="15" inputmode="numeric"></div>
+          </div>
+          <p class="helper" id="diagnose-help">Введите начало как ЧЧ:ММ в сохранённом поясе. Начало должно попадать на шаг от начала рабочего интервала. Ближайшие варианты используют тот же шаг; программа не подставляет их сама.</p>
+          <div class="actions"><button class="button primary" id="diagnose-run" type="submit" disabled>Проверить время</button><button class="button quiet" id="diagnose-clear" type="button" disabled>Сбросить проверку</button></div>
+        </form>
+        <p class="live diagnose-live" id="diagnose-feedback" role="status" aria-atomic="true"></p>
+        <section class="diagnose-result" id="diagnose-result" aria-labelledby="diagnose-title" hidden>
+          <h3 id="diagnose-title" tabindex="-1">Результат проверки</h3>
+          <p class="diagnose-summary" id="diagnose-summary"></p>
+          <div class="diagnose-details" id="diagnose-details"></div>
+          <section class="diagnose-alternatives" id="diagnose-alternatives" aria-labelledby="diagnose-options-title" hidden>
+            <h4 id="diagnose-options-title">Ближайшие окна в тот же день</h4>
+            <ol class="diagnose-options" id="diagnose-options" aria-label="Ближайшие доступные варианты" role="list"></ol>
+          </section>
+          <p class="helper diagnose-reminder">Это проверка и варианты, а не запись на время.</p>
+        </section>
+      </div>
+    </section>
+
+    <section class="panel" id="rules-panel" aria-labelledby="rules-heading">
+      <header class="panel-head"><div><p class="kicker">03 · Базовый шаблон</p><h2 id="rules-heading" tabindex="-1">Рабочая неделя</h2><p class="description">Задайте рабочие интервалы и перерывы в местных часах. День без рабочих интервалов закрыт.</p></div></header>
+      <div class="panel-body">
+        <form id="rules-form" method="dialog" autocomplete="off" aria-describedby="zone-help weekly-help">
+          <div class="zone-setting"><div class="field"><label for="workspace-zone">Часовой пояс</label><select id="workspace-zone" disabled aria-describedby="zone-help"><option value="">Загружаем пояса…</option></select></div><p class="helper" id="zone-help">Правила недели остаются местными часами. Занятые интервалы со смещением описывают точные моменты.</p></div>
+          <p class="helper" id="weekly-help">Начало раньше конца, интервалы одного вида не пересекаются. Можно начинать следующий в минуту окончания предыдущего. 24:00 допустимо только как время конца.</p>
+          <div class="weekly-grid" id="weekly-grid" aria-label="Дни недели и интервалы"></div>
+          <p class="live form-live" id="weekly-feedback" role="status" aria-atomic="true"></p>
+          <div class="actions rule-actions"><button class="button primary" id="weekly-save" type="submit" disabled>Сохранить правила</button><button class="button quiet" id="weekly-discard" type="button" disabled>Отменить правки</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" id="exceptions-panel" aria-labelledby="exceptions-heading">
+      <header class="panel-head"><div><p class="kicker">04 · Отдельные даты</p><h2 id="exceptions-heading" tabindex="-1">Исключения</h2><p class="description">Правило даты полностью заменяет рабочую неделю на этот день. Закрытое исключение убирает все окна.</p></div><button class="button secondary" id="exception-open" type="button" aria-haspopup="dialog" disabled>Добавить исключение</button></header>
+      <div class="panel-body"><ol class="entry-list" id="exceptions-list" aria-label="Исключения по датам" role="list"></ol><p class="empty" id="exceptions-empty">Исключений пока нет.</p></div>
+    </section>
+
+    <section class="panel" id="busy-panel" aria-labelledby="busy-section-heading">
+      <header class="panel-head"><div><p class="kicker">05 · Уже занято</p><h2 id="busy-section-heading" tabindex="-1">Занятые интервалы</h2><p class="description">Интервалы вводятся вручную и показываются здесь в UTC. Предложения показываются в часовом поясе подбора. Календарь не подключается.</p></div><button class="button secondary" id="busy-open" type="button" aria-haspopup="dialog" disabled>Добавить занятость</button></header>
+      <div class="panel-body"><ol class="entry-list" id="busy-list" aria-label="Занятые интервалы" role="list"></ol><p class="empty" id="busy-empty">Занятых интервалов пока нет.</p></div>
+    </section>
+
+    <section class="panel" id="files-panel" aria-labelledby="files-heading">
+      <header class="panel-head"><div><p class="kicker">06 · Локальные файлы</p><h2 id="files-heading" tabindex="-1">Резервная копия</h2><p class="description">JSON сохраняет правила, исключения и занятость. Не пересылайте его вместо списка свободных окон.</p></div></header>
+      <div class="panel-body file-body">
+        <div><h3>Скачать полный журнал</h3><p class="helper">Копия не зашифрована. Сохраните её отдельно от программы.</p><a class="button secondary" id="backup-download" href="/api/backup" download aria-disabled="true">Скачать копию JSON</a></div>
+        <div><h3>Восстановить в отдельный файл</h3><p class="helper">Проверьте копию в терминале и укажите новый путь для восстановления. Действующий файл не заменяется.</p><a class="button quiet" href="/README.md" target="_blank" rel="noopener">Инструкция по файлам (новая вкладка)</a></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="dialog" id="exception-dialog" aria-labelledby="exception-heading">
+    <form id="exception-form" method="dialog" autocomplete="off">
+      <header class="dialog-head"><p class="kicker">Исключение на день</p><h2 id="exception-heading">Добавить исключение</h2></header>
+      <div class="field"><div class="date-label"><label for="exception-date">Дата исключения</label><span id="exception-date-note" class="date-note"></span></div><input id="exception-date" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="exception-date-note" autofocus required></div>
+      <label class="check"><input id="exception-closed" type="checkbox" aria-controls="exception-segments exception-breaks">Закрыто весь день</label>
+      <p class="helper" id="exception-help">Заполненные интервалы заменяют, а не дополняют правила недели на эту дату.</p>
+      <section class="interval-group" aria-labelledby="exception-opening-heading"><h3 id="exception-opening-heading">Рабочие интервалы</h3>
+        <div class="intervals" id="exception-segments" aria-describedby="exception-help"></div>
+        <button class="button secondary add-line" id="exception-add-segment" type="button">Добавить рабочий интервал</button></section>
+      <section class="interval-group" aria-labelledby="exception-breaks-heading"><h3 id="exception-breaks-heading">Перерывы</h3>
+        <div class="intervals" id="exception-breaks" aria-describedby="exception-help"></div>
+        <button class="button secondary add-line" id="exception-add-break" type="button">Добавить перерыв</button></section>
+      <p class="live form-live" id="exception-feedback" role="status" aria-atomic="true"></p>
+      <div class="actions dialog-actions"><button class="button quiet danger" id="exception-delete" type="button" hidden>Удалить исключение</button><button class="button secondary" id="exception-close" type="button">Отмена</button><button class="button primary" id="exception-save" type="submit">Сохранить исключение</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="busy-dialog" aria-labelledby="busy-heading">
+    <header class="dialog-head"><p class="kicker">Недоступное время</p><h2 id="busy-heading">Добавить занятость</h2></header>
+    <details class="busy-local-panel" id="busy-local-panel">
+      <summary id="busy-local-summary">Указать местные начало и конец</summary>
+      <div class="busy-local-body">
+        <p class="preview-zone-note" id="busy-local-zone"></p>
+        <p class="helper" id="busy-local-help">Проверьте время в поясе расписания. Для полуночи укажите 00:00 и фактическую дату. Если час повторяется, выберите нужное смещение.</p>
+        <div class="busy-local-fields" aria-describedby="busy-local-help">
+          <fieldset class="busy-local-part"><legend>Местное начало</legend>
+            <div class="field"><div class="date-label"><label for="busy-local-start-date">Дата</label><span class="date-note" id="busy-local-start-date-note"></span></div><input id="busy-local-start-date" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="busy-local-start-date-note"></div>
+            <div class="field"><label for="busy-local-start-time">Время</label><input id="busy-local-start-time" type="time" step="60"></div>
+          </fieldset>
+          <fieldset class="busy-local-part"><legend>Местный конец</legend>
+            <div class="field"><div class="date-label"><label for="busy-local-end-date">Дата</label><span class="date-note" id="busy-local-end-date-note"></span></div><input id="busy-local-end-date" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="busy-local-end-date-note"></div>
+            <div class="field"><label for="busy-local-end-time">Время</label><input id="busy-local-end-time" type="time" step="60"></div>
+          </fieldset>
+        </div>
+        <div class="actions busy-local-actions"><button class="button secondary" id="busy-local-check" type="button" disabled>Проверить местное время</button><button class="button quiet" id="busy-local-clear" type="button" disabled>Очистить подсказку</button></div>
+        <p class="live busy-local-live" id="busy-local-feedback" role="status" aria-atomic="true"></p>
+        <section id="busy-local-result" class="busy-local-result" aria-labelledby="busy-local-title" hidden>
+          <h3 id="busy-local-title" tabindex="-1">Проверка местного времени</h3>
+          <div class="busy-local-fields busy-local-results">
+            <fieldset class="busy-local-part"><legend>Начало</legend><div class="busy-local-options" id="busy-local-start-options"></div></fieldset>
+            <fieldset class="busy-local-part"><legend>Конец</legend><div class="busy-local-options" id="busy-local-end-options"></div></fieldset>
+          </div>
+          <p class="helper" id="busy-local-apply-help">Подстановка меняет только два поля ниже. Журнал изменится, только если отдельно сохранить интервал.</p>
+          <button class="button primary" id="busy-local-apply" type="button" aria-describedby="busy-local-apply-help" disabled>Подставить начало и конец</button>
+        </section>
+      </div>
+    </details>
+    <form id="busy-form" method="dialog" autocomplete="off" aria-describedby="busy-help">
+      <p class="helper" id="busy-help">Можно вводить точные времена прямо здесь: дата, время и смещение, например <code>2026-10-25T02:10+02:00</code>. Для UTC можно указать Z.</p>
+      <div class="stack">
+        <div class="field"><label for="busy-start">Начало со смещением</label><input id="busy-start" type="text" spellcheck="false" maxlength="35" placeholder="2026-10-25T02:10+02:00" aria-describedby="busy-help" autofocus required></div>
+        <div class="field"><label for="busy-end">Конец со смещением</label><input id="busy-end" type="text" spellcheck="false" maxlength="35" placeholder="2026-10-25T02:40+02:00" aria-describedby="busy-help" required></div>
+      </div>
+      <p class="live form-live" id="busy-feedback" role="status" aria-atomic="true"></p>
+      <div class="actions dialog-actions"><button class="button quiet danger" id="busy-delete" type="button" hidden>Удалить интервал</button><button class="button secondary" id="busy-close" type="button">Отмена</button><button class="button primary" id="busy-save" type="submit">Сохранить интервал</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog delete-dialog" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-summary">
+    <form id="delete-form" method="dialog">
+      <header class="dialog-head"><p class="kicker">Отдельное действие</p><h2 id="delete-title">Удалить запись?</h2></header>
+      <p class="description" id="delete-summary">Это изменит набор правил будущих предложений.</p>
+      <p class="live form-live" id="delete-feedback" role="status" aria-atomic="true"></p>
+      <div class="actions dialog-actions"><button class="button secondary" id="delete-cancel" type="button" autofocus>Отмена</button><button class="button destructive" id="delete-apply" type="submit">Удалить</button></div>
+    </form>
+  </dialog>
+  <footer class="shell footer"><p>Slot Lab · планирование без записи.</p><p>Работает локально, без календарных интеграций.</p></footer>
+</body>
+</html>
